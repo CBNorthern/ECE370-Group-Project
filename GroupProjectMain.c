@@ -176,7 +176,7 @@ void LCDdisp(char *level, char *illuminance){
         } else {
             Graphics_drawStringCentered(&g_sContext, " LED Off", AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
         }
-        Graphics_drawStringCentered(&g_sContext, "                   ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
+        Graphics_drawStringCentered(&g_sContext, "                        ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
     } else if (mode == 1){ // AUTO
         Graphics_drawStringCentered(&g_sContext, "  Auto Mode ", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
         Graphics_drawStringCentered(&g_sContext, level, AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
