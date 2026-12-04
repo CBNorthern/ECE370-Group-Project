@@ -169,15 +169,15 @@ void InitLCDdisp(void){
 //***************** LCD Display *****************//
 void LCDdisp(char *level, char *illuminance){
 
-    if (mode == 0){ // MANUAL
+    if (mode == MANUAL){ // MANUAL
         Graphics_drawStringCentered(&g_sContext, "Manual Mode", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
         if (ledOn == 1){
             Graphics_drawStringCentered(&g_sContext, " LED On ", AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
         } else {
             Graphics_drawStringCentered(&g_sContext, " LED Off", AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
         }
-        Graphics_drawStringCentered(&g_sContext, "                        ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
-    } else if (mode == 1){ // AUTO
+        Graphics_drawStringCentered(&g_sContext, "                         ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
+    } else if (mode == AUTO){ // AUTO
         Graphics_drawStringCentered(&g_sContext, "  Auto Mode ", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
         Graphics_drawStringCentered(&g_sContext, level, AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
         Graphics_drawStringCentered(&g_sContext, illuminance, AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
@@ -256,7 +256,6 @@ __interrupt void TA1_A0_ISR(){
     // iterate every 4 seconds
     if (iteration == 4){
         result = result*1.28/4; // find average lux result
-        //sprintf(illuminance, "Illuminance: %d", result);
         snprintf(illuminance, sizeof(illuminance), "Illuminance: %d      ", (unsigned int)(result));
 
         // set AUTO
@@ -299,7 +298,7 @@ __interrupt void Port1_ISR() {
         }
     }
     // Detect button 2 (only for MANUAL; toggle red LED)
-    if (mode == 0){ // make sure in MANUAL
+    if (mode == MANUAL){ // make sure in MANUAL
         if ((P1IFG & BUT2) != 0){
             ledOn ^= 1; // toggle level/on/off
             P1OUT ^= redLED;
