@@ -34,8 +34,6 @@ unsigned int ledOn = 0; // initialize MANUAL LED off
 #define data_config 0x7604 // RN = 0111b, CT = 0, M = 11b, ME = 1
 unsigned int data_mfg;
 unsigned int data_dev;
-unsigned int result;
-int pause;
 int write_out;
 
 //***************************************************** INITIALIZE FUNCTIONS ********************************************************************//
@@ -132,7 +130,6 @@ int i2c_read_word(unsigned char i2c_address, unsigned char i2c_reg) {
 }
 //*********************************************************************************************************************************************//
 
-
 Graphics_Context g_sContext;    // Declare a graphic library context
 
 //***************** Initialize LCD Display (setup and clear) ******************//
@@ -165,11 +162,12 @@ void InitLCDdisp(void){
     // Default AUTO
     Graphics_drawStringCentered(&g_sContext, "  Auto Mode ", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
     Graphics_drawStringCentered(&g_sContext, "Level: 0", AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
+    Graphics_drawStringCentered(&g_sContext, "Illuminance:      ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
 }
 //*********************************************************************//
 
 //***************** LCD Display *****************//
-void LCDdisp(unsigned char *level){
+void LCDdisp(char *level, char *illuminance){
 
     if (mode == 0){ // MANUAL
         Graphics_drawStringCentered(&g_sContext, "Manual Mode", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
@@ -178,9 +176,11 @@ void LCDdisp(unsigned char *level){
         } else {
             Graphics_drawStringCentered(&g_sContext, " LED Off", AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
         }
+        Graphics_drawStringCentered(&g_sContext, "                   ", AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
     } else if (mode == 1){ // AUTO
         Graphics_drawStringCentered(&g_sContext, "  Auto Mode ", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
         Graphics_drawStringCentered(&g_sContext, level, AUTO_STRING_LENGTH, 64, 35, OPAQUE_TEXT);
+        Graphics_drawStringCentered(&g_sContext, illuminance, AUTO_STRING_LENGTH, 64, 45, OPAQUE_TEXT);
     } else {
         Graphics_drawStringCentered(&g_sContext, "    ???    ", AUTO_STRING_LENGTH, 64, 25, OPAQUE_TEXT);
     }
@@ -243,7 +243,8 @@ void main(void){
 #define result_reg 0x00 // Result Register
 unsigned int result = 0;
 unsigned int iteration = 0;
-char *ledLevel = "Level: 0";
+char *ledLevel = "Level:  ";
+char illuminance[21]; // can hold "Illuminance: ", 4-digit integer, padding, and null operator
 
 //******************** LED ISR **********************//
 #pragma vector = TIMER1_A0_VECTOR
@@ -254,7 +255,9 @@ __interrupt void TA1_A0_ISR(){
 
     // iterate every 4 seconds
     if (iteration == 4){
-        result /= 4; // find average lux result
+        result = result*1.28/4; // find average lux result
+        //sprintf(illuminance, "Illuminance: %d", result);
+        snprintf(illuminance, sizeof(illuminance), "Illuminance: %d      ", (unsigned int)(result));
 
         // set AUTO
         if (result < 100){
@@ -273,14 +276,14 @@ __interrupt void TA1_A0_ISR(){
             TA0CCR1 = 0;
             ledLevel = "Level: 0";
         }
-        LCDdisp(ledLevel);
+        LCDdisp(ledLevel, illuminance);
         iteration = 0; // reset iterations
         result = 0; // reset result
     }
 
 }
 
-//******* PUSHBUTTON ISR *******
+//******* PUSHBUTTON ISR *******//
 #pragma vector = PORT1_VECTOR // Link the ISR to the vector__interrupt
 __interrupt void Port1_ISR() {
     // Detect button 1 (toggle modes)
@@ -303,7 +306,7 @@ __interrupt void Port1_ISR() {
         }
     }
     // display on LCD
-    LCDdisp(ledLevel);
+    LCDdisp(ledLevel, illuminance);
 
     // clear flags
     P1IFG &= ~BUT1;
